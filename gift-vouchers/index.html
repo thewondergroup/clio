@@ -73,6 +73,13 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     .gv-row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:1rem;align-items:end}
     .gv-row.even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
     .gv-field{display:flex;flex-direction:column;gap:.4rem;min-width:0}
+    .gv-field[hidden]{display:none}
+    .gv-money{position:relative}
+    .gv-money span{position:absolute;left:1rem;top:50%;transform:translateY(-50%);font-size:1rem;color:#3f4a2c;pointer-events:none}
+    .gv-field .gv-money input{padding-left:2rem}
+    .gv-hint{font-family:var(--font-display);font-style:italic;font-size:.95rem;color:#7a7d68;margin:0}
+    .gv-own{align-self:flex-start;margin-top:.9rem;padding:0;border:0;background:none;cursor:pointer;font-family:var(--font-body);font-size:.9rem;color:#3f4d21;text-decoration:underline;text-underline-offset:3px}
+    .gv-own:hover{color:#2d381a}
     .gv-field label{font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;color:#3f4a2c}
     .gv-field .req{color:#b85840;margin-left:.25rem}
     .gv-field .opt{color:#7a7d68;text-transform:none;letter-spacing:0;font-family:var(--font-display);font-style:italic;font-size:.9rem;margin-left:.25rem}
@@ -104,6 +111,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     @media (max-width:520px){
       .gv-row,.gv-row.even{grid-template-columns:1fr}
       .gv-form .gv-btn,.gv-card .gv-btn{align-self:stretch;justify-content:center}
+      .gv-own{align-self:center}
     }
   </style>
   <!-- Open Graph / Social sharing -->
@@ -180,6 +188,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             <h3>The Clio Gift Voucher</h3>
             <p class="gv-card-text">To spend however they like: lunch, dinner, Souvla Sunday or drinks. Choose £50, £100, £150, £250 or an amount of your own.</p>
             <button type="button" class="gv-btn gv-btn-line" data-voucher="£100 gift voucher">Request this voucher</button>
+            <button type="button" class="gv-own" data-voucher="custom">Or choose your own amount</button>
           </div>
         </article>
         <article class="gv-card">
@@ -227,7 +236,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                 <option value="£100 gift voucher" selected>£100 gift voucher</option>
                 <option value="£150 gift voucher">£150 gift voucher</option>
                 <option value="£250 gift voucher">£250 gift voucher</option>
-                <option value="Gift voucher, another amount">Gift voucher, another amount</option>
+                <option value="custom">Choose your own amount</option>
                 <option value="Souvla Sunday for Two (£90)">Souvla Sunday for Two (£90)</option>
                 <option value="Souvla Sunday for Four (£180)">Souvla Sunday for Four (£180)</option>
               </select>
@@ -236,6 +245,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
               <label for="gv-qty">How many</label>
               <input type="number" id="gv-qty" name="quantity" min="1" max="50" value="1" inputmode="numeric" />
             </div>
+          </div>
+          <div class="gv-field" id="gv-amount-wrap" hidden>
+            <label for="gv-amount">Your amount <span class="req">*</span></label>
+            <div class="gv-money"><span aria-hidden="true">£</span><input type="number" id="gv-amount" name="amount" min="1" step="1" inputmode="decimal" placeholder="75" aria-describedby="gv-amount-hint" /></div>
+            <p class="gv-hint" id="gv-amount-hint">Type the amount you'd like the voucher to be worth.</p>
           </div>
           <div class="gv-row even">
             <div class="gv-field">
@@ -249,7 +263,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           </div>
           <div class="gv-field">
             <label for="gv-notes">Anything else? <span class="opt">(optional)</span></label>
-            <textarea id="gv-notes" name="notes" maxlength="1000" placeholder="For example: the amount you'd like, who it's for, or when you need it by."></textarea>
+            <textarea id="gv-notes" name="notes" maxlength="1000" placeholder="For example: who it's for, or when you need it by."></textarea>
           </div>
           <div class="gv-hp" aria-hidden="true">
             <label for="gv-website">Leave this field empty</label>
@@ -323,6 +337,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       if (!form) return;
       var voucher = document.getElementById("gv-voucher");
       var qty = document.getElementById("gv-qty");
+      var amountWrap = document.getElementById("gv-amount-wrap");
+      var amount = document.getElementById("gv-amount");
       var email = document.getElementById("gv-email");
       var nameEl = document.getElementById("gv-name");
       var notes = document.getElementById("gv-notes");
@@ -337,24 +353,50 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         status.className = "gv-status" + (cls ? " " + cls : "");
       }
 
+      // Show the amount box only when "choose your own amount" is picked
+      function syncAmount() {
+        var custom = voucher.value === "custom";
+        amountWrap.hidden = !custom;
+        amount.required = custom;
+        if (!custom) amount.value = "";
+      }
+      voucher.addEventListener("change", function () { syncAmount(); if (voucher.value === "custom") amount.focus(); });
+      syncAmount();
+
+      // Clear any error message as soon as they start fixing it
+      form.addEventListener("input", function () { if (status.className.indexOf("error") !== -1) setStatus(""); });
+
       // "Request this voucher" buttons pick the voucher and jump to the form
       Array.prototype.forEach.call(document.querySelectorAll("[data-voucher]"), function (b) {
         b.addEventListener("click", function () {
           voucher.value = b.getAttribute("data-voucher");
+          syncAmount();
           form.classList.remove("sent");
           document.getElementById("request").scrollIntoView({ behavior: "smooth", block: "start" });
-          setTimeout(function () { email.focus({ preventScroll: true }); }, 500);
+          setTimeout(function () { (voucher.value === "custom" ? amount : email).focus({ preventScroll: true }); }, 500);
         });
       });
 
       document.getElementById("gv-again").addEventListener("click", function () {
         form.classList.remove("sent");
         setStatus("");
+        syncAmount();
         voucher.focus();
       });
 
       form.addEventListener("submit", function (e) {
         e.preventDefault();
+        // Work out which voucher they want, including a custom amount
+        var choice = voucher.value;
+        if (choice === "custom") {
+          var amt = Math.round(parseFloat(amount.value) * 100) / 100;
+          if (!amt || amt < 1 || amt > 100000) {
+            setStatus("Please enter the amount you'd like, in pounds.", "error");
+            amount.focus();
+            return;
+          }
+          choice = "£" + (amt % 1 === 0 ? amt : amt.toFixed(2)) + " gift voucher (custom amount)";
+        }
         var em = email.value.trim();
         if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) {
           setStatus("Please enter a valid email address.", "error");
@@ -366,7 +408,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         if (n > 50) n = 50;
         var who = nameEl.value.trim();
         var note = notes.value.trim().slice(0, 1000);
-        var summary = voucher.value + " x " + n;
+        var summary = choice + " x " + n;
 
         // Spam bots fill hidden fields; real visitors never see this one
         if (trap.value) { form.classList.add("sent"); return; }
@@ -378,7 +420,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           type: "voucher",
           email: em,
           customer_name: who,
-          voucher: voucher.value,
+          voucher: choice,
           quantity: n,
           notes: note,
           marketing_consent: consent.checked,
@@ -396,11 +438,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           body: JSON.stringify(payload)
         }).then(function () {
           // Tell Tag Manager (for Meta / Google Analytics)
-          if (window.dataLayer) window.dataLayer.push({ event: "voucher_request", voucher: voucher.value, voucher_quantity: n });
+          if (window.dataLayer) window.dataLayer.push({ event: "voucher_request", voucher: choice, voucher_quantity: n });
           form.classList.add("sent");
           setStatus("");
           btn.disabled = false;
           form.reset();
+          syncAmount();
           thanks.focus({ preventScroll: true });
         }).catch(function () {
           btn.disabled = false;
