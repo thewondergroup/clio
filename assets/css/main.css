@@ -735,8 +735,20 @@ section {
   color: #f5ede0;
 }
 
-/* Keep the menu bar on one line on smaller laptops (more links now) */
-@media (min-width: 901px) and (max-width: 1279px) {
-  .main-nav { gap: clamp(0.9rem, 1.9vw - 0.45rem, 2.5rem); }
+/* Keep the menu bar on one line on laptops and tablets (more links now) */
+@media (min-width: 901px) {
+  .main-nav .nav-link { white-space: nowrap; }
+}
+@media (min-width: 901px) and (max-width: 1439px) {
+  .main-nav { gap: clamp(0.6rem, 10vw - 5.8rem, 2.5rem); }
   .main-nav .nav-link { letter-spacing: 0.14em; font-size: 0.7rem; }
+}
+/* Short phone screens: keep every menu link on screen */
+@media (max-width: 900px) and (max-height: 700px) {
+  .main-nav { gap: 1.15rem; padding-top: 4.5rem; padding-bottom: 2rem; overflow-y: auto; }
+}
+@media (min-width: 901px) and (max-width: 1023px) {
+  .main-nav { gap: 0.85rem; }
+  .main-nav .nav-link { letter-spacing: 0.08em; font-size: 0.66rem; }
+  .main-nav .nav-cta { padding: 0.6rem 1rem; }
 }

@@ -824,7 +824,7 @@ if (document.readyState === "loading") {
   const PROMO = {
     id: "souvla-sunday-2026",
     endsAt: null, // set a date (e.g. Date.UTC(2027, 0, 31, 23, 59)) to stop it automatically
-    skipPaths: ["/souvla-sunday/"], // don't show on the page it advertises
+    skipPaths: ["/souvla-sunday/", "/gift-vouchers/"], // don't show on the page it advertises
     showAgainAfterDays: 3, // after someone closes it, show it again this many days later
     alwaysOnPaths: ["/", "/index.html"], // on these pages it shows on every visit and refresh
     eyebrow: "New · Every Sunday",
