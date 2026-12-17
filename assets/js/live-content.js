@@ -514,6 +514,21 @@ function renderFaqs(items, container) {
     .join("");
 
   container.innerHTML = html;
+
+  // Keep the FAQ structured data (for Google and AI search) in step with the Sheet
+  const schemaEl = document.getElementById("faq-schema");
+  if (schemaEl) {
+    schemaEl.textContent = JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "@id": "https://cliorestaurant.co.uk/visit/#faq",
+      mainEntity: faqs.map((f) => ({
+        "@type": "Question",
+        name: f.question.trim(),
+        acceptedAnswer: { "@type": "Answer", text: (f.answer || "").trim() },
+      })),
+    }).replace(/</g, "\\u003c");
+  }
   console.log(`FAQs loaded from Sheet: ${faqs.length} items`);
 }
 
